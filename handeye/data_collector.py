@@ -310,6 +310,42 @@ class CalibDataCollector(TargetDetector):
         print("[OK] Corner detection success. Press Enter to save this frame.")
         return True
 
+    @staticmethod
+    def _detection_window_bounds() -> tuple[int, int]:
+        """Reserve desktop space, with a safe limit if Tk/display is unavailable."""
+        fallback = (1280, 720)
+        try:
+            import tkinter as tk
+        except ImportError:
+            return fallback
+        try:
+            root = tk.Tk()
+            try:
+                root.withdraw()
+                width = root.winfo_screenwidth()
+                height = root.winfo_screenheight()
+            finally:
+                root.destroy()
+        except tk.TclError:
+            return fallback
+        return max(1, int(width * 0.9)), max(1, int(height * 0.9))
+
+    def _show_detection_window(self, image: np.ndarray) -> None:
+        """Fit the result window without resizing calibration image data."""
+        window_name = 'Corner Detection Result'
+        try:
+            visible = cv2.getWindowProperty(window_name, cv2.WND_PROP_VISIBLE) >= 1
+        except cv2.error:
+            visible = False
+        if not visible:
+            max_width, max_height = self._detection_window_bounds()
+            height, width = image.shape[:2]
+            scale = min(1.0, max_width / width, max_height / height)
+            cv2.namedWindow(window_name, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+            cv2.resizeWindow(window_name, max(1, round(width * scale)), max(1, round(height * scale)))
+        cv2.imshow(window_name, image)
+        cv2.waitKey(100)
+
     def _show_detection_result(self, frame_data: 'CaptureFrameData') -> None:
         """
         Show corner detection result
@@ -322,8 +358,7 @@ class CalibDataCollector(TargetDetector):
         if self.backend == 'charuco':
             cv2.aruco.drawDetectedCornersCharuco(rgb, frame_data['corners_refined'],
                                                np.asarray(frame_data['charuco_ids'], dtype=np.int32).reshape(-1, 1))
-            cv2.imshow('Corner Detection Result', rgb)
-            cv2.waitKey(100)
+            self._show_detection_window(rgb)
             return
         if self.backend == 'apriltag_board':
             tag_corners = frame_data.get('tag_corners')
@@ -347,8 +382,7 @@ class CalibDataCollector(TargetDetector):
                 (0, 255, 255),
                 2
             )
-            cv2.imshow('Corner Detection Result', rgb)
-            cv2.waitKey(100)
+            self._show_detection_window(rgb)
             return
 
         corners = frame_data['corners_refined']
@@ -386,8 +420,7 @@ class CalibDataCollector(TargetDetector):
             )
 
         # Display
-        cv2.imshow('Corner Detection Result', rgb)
-        cv2.waitKey(100)
+        self._show_detection_window(rgb)
 
     def _update_preview_once(self) -> int:
         """Render one preview frame in main thread and return keyboard key code."""

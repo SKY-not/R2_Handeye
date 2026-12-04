@@ -1,0 +1,45 @@
+{
+  "camera": {
+    "name": "H050",
+    "serial": "DA8326574",
+    "model": "MV-CS050-10UC"
+  },
+  "model": "opencv_pinhole_brown5",
+  "calibration_version": "H050_MultiCam_20261115_183901",
+  "image_size": [
+    2448,
+    2048
+  ],
+  "K": [
+    [
+      2330.4906434547,
+      0.0,
+      1210.359578805656
+    ],
+    [
+      0.0,
+      2330.098813289284,
+      1036.5693543436992
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "D": [
+    -0.07306043244524274,
+    0.11314010262589949,
+    -0.00029744026919245023,
+    0.00016292800918504566,
+    -0.09483176132321286
+  ],
+  "distortion_order": [
+    "k1",
+    "k2",
+    "p1",
+    "p2",
+    "k3"
+  ],
+  "source_calibration": "/home/sr4rj/Projects/MultiCam/MultiCamCalib/outputs/20261115_183901/calibration.json"
+}

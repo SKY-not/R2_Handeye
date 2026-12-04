@@ -1,0 +1,10 @@
+{
+  "camera_name": "d405",
+  "driver": "realsense",
+  "device_id": "260322278549",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "enable_depth": true,
+  "intrinsics_source": "device"
+}

@@ -1,0 +1,11 @@
+{
+  "camera_name": "R120_rj",
+  "driver": "hik",
+  "device_id": "DB2469150",
+  "intrinsics_path": "configs/intrinsics/R120_rj.json",
+  "fps": 10,
+  "exposure_auto": "off",
+  "exposure_us": 40000,
+  "gain_auto": "off",
+  "gain_db": 0
+}

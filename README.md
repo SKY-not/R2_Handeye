@@ -1,6 +1,6 @@
 # R2 Hand-Eye Calibration
 
-采集机器人与相机数据，完成手眼标定、静态观测一致性分析和标定结果评价。支持 UR、法奥 FR3 状态采集与 RealSense 相机。
+采集机器人与相机数据，完成手眼标定、静态观测一致性分析和标定结果评价。支持 UR、法奥 FR3 状态采集与 RealSense、HIK 相机。
 
 ## Part 1：快速开始
 
@@ -80,7 +80,26 @@ python -m scripts.move_tcp --result "$result" --config configs/motion.json --dry
 python -X utf8 -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
+### Hikrobot MVS (Ubuntu)
+
+相机统一命名为 `d405`、`F120`（DB2469209）、`R120`（DB3211308）、`H050`（DA8326574）；完整序列号保存在相机配置中。
+
+`configs/cameras/H050.json` 是当前手眼采集相机，使用 2448×2048 原始图像、20 fps、手动曝光 20000 μs、增益 0 dB，自动曝光与自动增益均关闭。`F120.json`、`R120.json` 使用 4096×3000、16 fps、40000 μs、0 dB；切换相机只修改工作流的 `camera_config`。
+
+各 HIK 配置沿用 `driver`、`device_id`、`intrinsics_path`、`exposure_us` 和 `gain_db` 原接口，增加可选 `fps`。`configs/intrinsics/H050.json` 采用 MultiCamCalib 的 20261115_183901 内参；F120/R120 采用 Intrinsic 的独立标定，其中 R120 为调焦后结果。内参文件保留来源，历史采集数据不会被改写。
+
+连接时关闭 TriggerMode/ExposureAuto/GainAuto，并写入、读回核对曝光和增益；指定 fps 时还会启用 AcquisitionFrameRateEnable 并核对 AcquisitionFrameRate。这是设备帧率设定值，不是跨相机同步或实测交付帧率。曝光接口单位仍为微秒，SDK 边界以外的新统一配置方案使用秒。
+
+内参序列号、尺寸必须与设备匹配，ROI 偏移必须为零；不缩放或提前去畸变，不更改镜头、binning 或 decimation。输出为原始 Mono8/BGR8，无深度流。MVS 使用 `/opt/MVS`；自定义路径使用 `MVS_SDK_PATH`、`MVCAM_COMMON_RUNENV`。启动时应用设置，不保存到设备持久 User Set。本轮仅软件验证，尚未打开 HIK 核对实际帧率。
+
+```json
+"camera_config": "configs/cameras/H050.json"
+```
+
+
 ## Part 2：输入与输出
+
+d405 当前绑定序列号 `260522272373`，使用 1280×720、30 fps、BGR8 彩色＋Z16 深度；深度对齐到彩色后转为米。内参仍从实际 SDK 活动流读取。用户已确认保留 30 fps 和设备当前自动曝光模式，R2 驱动不写入 d405 曝光或增益。2026-11-17 只读查询设备时，自动曝光开启，曝光值 33000 μs、SDK 增益 16；这些是查询快照，不是固定手动设置。此分辨率支持 5/15/30 fps，SDK 增益范围 16–248，不能使用 20 fps 或把 HIK 的 0 dB 直接写为 d405 原生增益 0。
 
 ### Input：配置读取关系
 
@@ -99,7 +118,9 @@ python -X utf8 -B -m unittest discover -s tests -p "test_*.py" -v
 |---|---|
 | `configs/robots/ur3_lab.json` | 驱动、IP、通信与只读状态端口、工作空间及驱动默认关节速度/加速度 |
 | `configs/robots/fr3_lab.json` | 法奥驱动、实际控制器 IP、SDK 源码目录和新状态等待超时（秒） |
-| `configs/cameras/d405_lab.json` | 驱动、序列号、分辨率、帧率、`enable_depth`；RealSense 内参来自设备 |
+| `configs/cameras/d405.json` | 驱动、序列号、分辨率、帧率、`enable_depth`；RealSense 内参来自设备 |
+| `configs/cameras/H050.json`、`F120.json`、`R120.json` | HIK 序列号、内参引用、帧率、手动曝光与增益 |
+| `configs/intrinsics/*.json` | 三台 HIK 的内参、标定版本与原始来源 |
 | `configs/targets/*.json` | 板类型、实际尺寸、Tag ID、布局及旋转；不含安装参考位姿 |
 | `configs/detection.json` | `checkerboard`、`apriltag_board`、`apriltag_single` 检测配置组 |
 | `configs/capture.json` | 设备、板及检测配置引用；采图前后机器人静止阈值 |
@@ -213,7 +234,7 @@ configs/               # 工作流配置及 robots/cameras/targets/references
 scripts/               # collect、calibrate、analyze、move_tcp 四个命令入口
 handeye/
 ├── robot/             # 状态接口、UR/法奥采集驱动、独立 UR RTDE 运动能力
-├── camera/            # 相机接口、RealSense 驱动及畸变模型
+├── camera/            # 相机接口、RealSense/HIK 驱动及畸变模型
 ├── targets/           # 板几何和共用检测器
 ├── calibration/       # 坐标变换、SVD、优化；保留旧几何导入兼容
 ├── analysis/          # observation、calibration 与共用报告输出
@@ -232,4 +253,4 @@ tests/                 # 不连接硬件的回归测试
 third_party/           # 本地下载的法奥 SDK（不纳入版本控制）
 ```
 
-`validate` 已合并进 `analyze observation`，旧 `analyze --kind base/consistency` 替换为两个明确的子命令。新增设备时实现接口并登记驱动工厂；目前未实现工业相机或多相机。
+`validate` 已合并进 `analyze observation`，旧 `analyze --kind base/consistency` 替换为两个明确的子命令。新增设备时实现接口并登记驱动工厂；已支持 HIK 单相机采集；尚未实现多相机同步采集。

@@ -1,0 +1,45 @@
+{
+  "camera": {
+    "name": "R120_rj",
+    "serial": "DB2469150",
+    "model": "MV-CH120-10UC"
+  },
+  "model": "opencv_pinhole_brown5",
+  "calibration_version": "R120_rj_calib_202611281200",
+  "image_size": [
+    4096,
+    3000
+  ],
+  "K": [
+    [
+      3541.6708014244855,
+      0.0,
+      2074.5413374657896
+    ],
+    [
+      0.0,
+      3544.409065307105,
+      1492.0722822782825
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "D": [
+    -0.0638800716555524,
+    0.07032967818894446,
+    -0.0018674659157283213,
+    0.0017717356253474327,
+    0.014202788076155878
+  ],
+  "distortion_order": [
+    "k1",
+    "k2",
+    "p1",
+    "p2",
+    "k3"
+  ],
+  "source_calibration": "/home/sr4rj/Projects/MultiCam/Intrinsic/data/DB2469150/20261128T034731Z_f261ea88/results/calib_202611281200/intrinsics.json"
+}

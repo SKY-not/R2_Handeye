@@ -1,0 +1,11 @@
+{
+  "camera_name": "H050",
+  "driver": "hik",
+  "device_id": "DA8326574",
+  "intrinsics_path": "configs/intrinsics/H050.json",
+  "fps": 20,
+  "exposure_auto": "off",
+  "exposure_us": 20000,
+  "gain_auto": "off",
+  "gain_db": 0
+}

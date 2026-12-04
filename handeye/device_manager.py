@@ -4,6 +4,11 @@ import math
 
 
 def create_camera(settings):
+    if settings['driver'] == 'hik':
+        from handeye.camera.hik import HikCamera
+        return HikCamera(**{k: settings[k] for k in
+            ('device_id', 'exposure_us', 'gain_db', 'exposure_auto', 'gain_auto',
+             'intrinsics_path', 'fps') if k in settings})
     if settings['driver'] != 'realsense':
         raise ValueError(f'Unsupported camera driver: {settings["driver"]}')
     if settings.get('intrinsics_source', 'device') != 'device':

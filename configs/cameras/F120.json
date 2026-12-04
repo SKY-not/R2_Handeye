@@ -1,0 +1,11 @@
+{
+  "camera_name": "F120",
+  "driver": "hik",
+  "device_id": "DB2469209",
+  "intrinsics_path": "configs/intrinsics/F120.json",
+  "fps": 16,
+  "exposure_auto": "off",
+  "exposure_us": 40000,
+  "gain_auto": "off",
+  "gain_db": 0
+}
